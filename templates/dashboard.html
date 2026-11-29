@@ -51,6 +51,11 @@
            class="clay-btn clay-btn-sm" style="background: #ffffff; color: #047857; border: 1.5px solid #a7f3d0; font-size: 0.82rem; white-space: nowrap;">
             <i class="fa-solid fa-pen-to-square"></i> Edit Group
         </button>
+        <form method="POST" action="{{ url_for('delete_group', group_id=selected_group.id) }}" style="display: inline;" onsubmit="return confirm('⚠️ WARNING: Are you sure you want to PERMANENTLY delete group {{ selected_group.group_code }}?\n\nThis will permanently delete all pilgrims, permits, flights, hotels, and zyarat logs linked to this group!');">
+            <button type="submit" class="clay-btn clay-btn-sm" style="background: #fef2f2; color: #dc2626; border: 1.5px solid #fecaca; font-size: 0.82rem; white-space: nowrap;">
+                <i class="fa-solid fa-trash-can"></i> Delete Group
+            </button>
+        </form>
         {% endif %}
         {% if selected_group_code %}
         <a href="{{ url_for('group_voucher', group_code=selected_group_code) }}" target="_blank"
@@ -1265,14 +1270,20 @@
             </div>
 
             <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 1rem;">
-                <button type="button" onclick="closeModal('editGroupModal{{ selected_group.id }}')" class="clay-btn clay-btn-secondary clay-btn-sm">
-                    Cancel
-                </button>
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <button type="button" onclick="closeModal('editGroupModal{{ selected_group.id }}')" class="clay-btn clay-btn-secondary clay-btn-sm">
+                        Cancel
+                    </button>
+                    <button type="button" onclick="if(confirm('⚠️ WARNING: Are you sure you want to PERMANENTLY delete group {{ selected_group.group_code }} and ALL its data?')){ document.getElementById('deleteGroupFormModal{{ selected_group.id }}').submit(); }" class="clay-btn clay-btn-sm" style="color: #dc2626; background: #fff5f5; border: 1px solid #fed7d7;">
+                        <i class="fa-solid fa-trash-can"></i> Delete Group
+                    </button>
+                </div>
                 <button type="submit" class="clay-btn clay-btn-primary clay-btn-sm">
                     <i class="fa-solid fa-check"></i> Save Group Details
                 </button>
             </div>
         </form>
+        <form id="deleteGroupFormModal{{ selected_group.id }}" method="POST" action="{{ url_for('delete_group', group_id=selected_group.id) }}" style="display:none;"></form>
     </div>
 </div>
 {% endif %}

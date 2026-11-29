@@ -424,6 +424,32 @@ def create_incident():
     flash("Operational alert logged.", "warning")
     return redirect(url_for('dashboard'))
 
+@app.route('/delete_group/<int:group_id>', methods=['POST'])
+@admin_required
+def delete_group(group_id):
+    group = db.query_one("SELECT * FROM pilgrim_groups WHERE id = %s", (group_id,))
+    if not group:
+        flash("Group not found.", "danger")
+        return redirect(url_for('dashboard'))
+
+    group_code = group['group_code']
+
+    # Cascade delete all linked records belonging to this group
+    db.execute_stmt("DELETE FROM pilgrims WHERE group_code = %s", (group_code,))
+    db.execute_stmt("DELETE FROM riaz_permits WHERE group_code = %s", (group_code,))
+    db.execute_stmt("DELETE FROM zyarat_logs WHERE group_code = %s", (group_code,))
+    db.execute_stmt("DELETE FROM flight_tracker WHERE group_code = %s", (group_code,))
+    db.execute_stmt("DELETE FROM hotel_transfers WHERE group_code = %s", (group_code,))
+    db.execute_stmt("DELETE FROM operational_incidents WHERE group_code = %s", (group_code,))
+    db.execute_stmt("DELETE FROM pilgrim_groups WHERE id = %s", (group_id,))
+
+    # Clear from session if it was the currently selected group
+    if session.get('selected_group') == group_code:
+        session.pop('selected_group', None)
+
+    flash(f"Group '{group_code}' and all associated pilgrims, permits, flights, hotels, and zyarat records were permanently deleted.", "success")
+    return redirect(url_for('dashboard'))
+
 @app.route('/delete_entry/<string:model_type>/<int:item_id>', methods=['POST'])
 @admin_required
 def delete_entry(model_type, item_id):
